@@ -97,7 +97,7 @@ erDiagram
 
 **Requirements:** Windows, Visual Studio 2017+, .NET Framework 4.5.1, SQL Server (Express is enough), Microsoft Office for Word export
 
-1. Clone the repository: `git clone https://github.com/MertAkg/Csharp-LinqToSql_DemirbasTakip.git`
+1. Clone the repository: `git clone https://github.com/MertAkg/demirbas-takip-winforms.git`
 2. Create the database (either option):
    - **Empty database:** Run `database/schema.sql` in SSMS.
    - **With sample data:** Extract `database/DemirbasTakip_MSSQL_Yedek.rar` and restore the `DemirbasTakip` backup in SSMS via *Restore Database*.

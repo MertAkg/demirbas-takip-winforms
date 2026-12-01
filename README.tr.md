@@ -86,7 +86,7 @@ erDiagram
 
 **Gereksinimler:** Windows, Visual Studio 2017+, .NET Framework 4.5.1, SQL Server (Express yeterli), Word aktarımı için Microsoft Office
 
-1. Repoyu klonlayın: `git clone https://github.com/MertAkg/Csharp-LinqToSql_DemirbasTakip.git`
+1. Repoyu klonlayın: `git clone https://github.com/MertAkg/demirbas-takip-winforms.git`
 2. Veritabanını oluşturun (iki yoldan biri):
    - **Boş veritabanı:** `database/schema.sql` dosyasını SSMS'te çalıştırın.
    - **Örnek verili:** `database/DemirbasTakip_MSSQL_Yedek.rar` arşivini açın, içindeki `DemirbasTakip` yedeğini SSMS'te *Restore Database* ile geri yükleyin.
