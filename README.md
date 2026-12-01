@@ -1,60 +1,73 @@
-# Demirbaş Takip Sistemi
+# Asset Tracking System (Demirbaş Takip)
 
-Bir kurumun demirbaşlarını (cihaz, ekipman vb.) kayıttan servise kadar takip eden C# WinForms masaüstü uygulaması. Ürünlerin hangi çalışana zimmetli olduğu, garanti süreleri, servis kayıtları ve geçmişi tek bir panelden yönetilir.
+🇬🇧 **English** · 🇹🇷 [Türkçe](README.tr.md)
+
+A C# WinForms desktop application for tracking an organization's fixed assets (devices, equipment, etc.) from registration through repair. It manages which employee each item is assigned to, warranty periods, and service records and history from a single panel.
 
 ![C#](https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white)
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.5.1-512BD4)
 ![MSSQL](https://img.shields.io/badge/MSSQL-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![LINQ to SQL](https://img.shields.io/badge/ORM-LINQ%20to%20SQL-blue)
 
-## Özellikler
+> The user interface and database are in Turkish.
 
-- **Ürün yönetimi:** Barkodlu ürün kaydı, kategori / alt kategori ataması, giriş tarihi ve garanti başlangıç–bitiş bilgisi
-- **Zimmet takibi:** Ürünü bir çalışana zimmetleme, zimmetten geri alma, boştaki ve zimmetli ürünleri ayrı listeleme
-- **Servis süreci:** Ürünü servise gönderme, servis süresi ve tutarı, garanti kapsamında olup olmadığı, servis geçmişi
-- **Geçmiş ve raporlama:** Çalışan bazında ürün geçmişi, arama paneli, listeleri Word belgesine aktarma
-- **Silinenler (soft delete):** Kayıtlar fiziksel olarak silinmez, "Silinenler" ekranından geri alınabilir
-- **Kullanıcı girişi:** TC kimlik no ve şifre ile giriş, yeni kullanıcı kaydı
+## Features
 
-## Ekran Görüntüleri
+- **Asset management:** Barcode-based item registration, category / subcategory assignment, entry date, and warranty start and end dates
+- **Assignment tracking:** Assign an item to an employee, return it, and list available and assigned items separately
+- **Service workflow:** Send an item for repair and record service duration, cost, and warranty coverage, with full service history
+- **History and reporting:** Per-employee item history, a search panel, and export of lists to a Word document
+- **Soft delete:** Records are never physically deleted and can be restored from the "Deleted items" screen
+- **User login:** Sign in with national ID number and password; new user registration
 
-<!-- Ekran görüntülerini docs/ klasörüne ekleyip aşağıdaki satırları açın -->
-<!-- ![Giriş ekranı](docs/giris.png) -->
-<!-- ![Ana panel](docs/ana-panel.png) -->
-<!-- ![Zimmet ekranı](docs/zimmet.png) -->
+## Screenshots
 
-## Mimari
+<!-- Add screenshots to the docs/ folder and uncomment the lines below -->
+<!-- ![Login screen](docs/giris.png) -->
+<!-- ![Main panel](docs/ana-panel.png) -->
+<!-- ![Assignment screen](docs/zimmet.png) -->
+
+## Architecture
 
 ```
-WinForms (MDI ana panel + alt formlar)
+WinForms (MDI main panel + child forms)
         │
         ▼
 LINQ to SQL DataContext (DemirbasDB.dbml)
         │
         ▼
-Microsoft SQL Server (DemirbasTakip veritabanı)
+Microsoft SQL Server (DemirbasTakip database)
 ```
 
-| Klasör / Dosya | İçerik |
+| Folder / File | Contents |
 |---|---|
-| `DemirbasTakip/` | Uygulama kaynak kodu |
-| `DemirbasTakip/Eklemeler/` | Ürün, kategori, çalışan, kullanıcı ekleme; zimmet ve servis formları |
-| `DemirbasTakip/DemirbasDB.dbml` | LINQ to SQL veri modeli |
-| `DemirbasTakip/WordeDonustur.cs` | DataGridView verisini Word tablosuna aktarma |
-| `database/schema.sql` | Veritabanını sıfırdan oluşturan SQL script'i |
-| `database/DemirbasTakip_MSSQL_Yedek.rar` | Örnek verili veritabanı yedeği (.bak) |
+| `DemirbasTakip/` | Application source code |
+| `DemirbasTakip/Eklemeler/` | Forms for adding items, categories, employees and users; assignment and service forms |
+| `DemirbasTakip/DemirbasDB.dbml` | LINQ to SQL data model |
+| `DemirbasTakip/WordeDonustur.cs` | Exports DataGridView data to a Word table |
+| `database/schema.sql` | SQL script that creates the database from scratch |
+| `database/DemirbasTakip_MSSQL_Yedek.rar` | Database backup (.bak) with sample data |
 
-## Veri Modeli
+## Data Model
+
+| Table | Meaning |
+|---|---|
+| `tbl_Urunler` | Assets (items) |
+| `tbl_UrunKategori` / `tbl_AltUrunKategori` | Categories / subcategories |
+| `tbl_Calisanlar` | Employees |
+| `tbl_Zimmetliler` | Asset assignments |
+| `tbl_Servisler` | Service (repair) records |
+| `tbl_Kullanicilar` | Application users |
 
 ```mermaid
 erDiagram
-    tbl_UrunKategori ||--o{ tbl_Urunler : "kategori"
-    tbl_AltUrunKategori ||--o{ tbl_Urunler : "alt kategori"
-    tbl_Urunler ||--o{ tbl_Zimmetliler : "zimmetlenir"
-    tbl_Calisanlar ||--o{ tbl_Zimmetliler : "zimmet alır"
-    tbl_Urunler ||--o{ tbl_Servisler : "servise gider"
-    tbl_Calisanlar |o--o{ tbl_Servisler : "gönderen"
-    tbl_AltUrunKategori ||--o{ tbl_Servisler : "kategori"
+    tbl_UrunKategori ||--o{ tbl_Urunler : "category"
+    tbl_AltUrunKategori ||--o{ tbl_Urunler : "subcategory"
+    tbl_Urunler ||--o{ tbl_Zimmetliler : "is assigned"
+    tbl_Calisanlar ||--o{ tbl_Zimmetliler : "receives"
+    tbl_Urunler ||--o{ tbl_Servisler : "sent to service"
+    tbl_Calisanlar |o--o{ tbl_Servisler : "sent by"
+    tbl_AltUrunKategori ||--o{ tbl_Servisler : "category"
     tbl_Urunler {
         int barkod PK
         nvarchar Ad
@@ -80,27 +93,27 @@ erDiagram
     }
 ```
 
-## Kurulum
+## Setup
 
-**Gereksinimler:** Windows, Visual Studio 2017+, .NET Framework 4.5.1, SQL Server (Express yeterli), Word aktarımı için Microsoft Office
+**Requirements:** Windows, Visual Studio 2017+, .NET Framework 4.5.1, SQL Server (Express is enough), Microsoft Office for Word export
 
-1. Repoyu klonlayın: `git clone https://github.com/MertAkg/Csharp-LinqToSql_DemirbasTakip.git`
-2. Veritabanını oluşturun (iki yoldan biri):
-   - **Boş veritabanı:** `database/schema.sql` dosyasını SSMS'te çalıştırın.
-   - **Örnek verili:** `database/DemirbasTakip_MSSQL_Yedek.rar` arşivini açın, içindeki `DemirbasTakip` yedeğini SSMS'te *Restore Database* ile geri yükleyin.
-3. `DemirbasTakip/App.config` içindeki bağlantı cümlesi varsayılan olarak yerel sunucuya (`Data Source=.`) Windows kimlik doğrulamasıyla bağlanır. Farklı bir sunucu kullanıyorsanız burayı güncelleyin.
-4. `DemirbasTakip.sln` dosyasını Visual Studio ile açıp çalıştırın.
-5. Test kullanıcısı: TC `44444444444`, şifre `1234`
+1. Clone the repository: `git clone https://github.com/MertAkg/Csharp-LinqToSql_DemirbasTakip.git`
+2. Create the database (either option):
+   - **Empty database:** Run `database/schema.sql` in SSMS.
+   - **With sample data:** Extract `database/DemirbasTakip_MSSQL_Yedek.rar` and restore the `DemirbasTakip` backup in SSMS via *Restore Database*.
+3. The connection string in `DemirbasTakip/App.config` connects to the local server (`Data Source=.`) with Windows authentication by default. Update it if you use a different server.
+4. Open `DemirbasTakip.sln` in Visual Studio and run it.
+5. Test user: ID `44444444444`, password `1234`
 
-## Bilinen Kısıtlar
+## Known Limitations
 
-Bu proje 2021'de öğrenme amaçlı geliştirildi. Bugün yeniden yazılsaydı şunlar farklı yapılırdı:
+This project was built in 2021 as a learning project. If it were rewritten today:
 
-- Şifreler veritabanında düz metin tutuluyor; hash'lenerek (ör. PBKDF2/bcrypt) saklanmalı.
-- İş mantığı form kodlarının içinde; ayrı bir servis / repository katmanı test edilebilirliği artırır.
-- LINQ to SQL yerine Entity Framework Core ve WinForms yerine daha güncel bir arayüz teknolojisi tercih edilebilir.
-- Word aktarımı Office Interop'a bağımlı; Office kurulu olmayan makinede çalışmaz (OpenXML ile çözülebilir).
+- Passwords are stored in plain text; they should be hashed (e.g. PBKDF2/bcrypt).
+- Business logic lives inside the form code; a separate service / repository layer would improve testability.
+- Entity Framework Core instead of LINQ to SQL, and a more current UI technology instead of WinForms, would be better choices.
+- Word export depends on Office Interop and doesn't work on machines without Office (OpenXML would solve this).
 
-## Geliştirici
+## Developer
 
 **Mert Akgündüz** · [LinkedIn](https://www.linkedin.com/in/mert-akg%C3%BCnd%C3%BCz-350b02149/) · [GitHub](https://github.com/MertAkg)
